@@ -1,0 +1,8 @@
+let start=null,rect=null,busy=false;
+const box=document.getElementById('selection'),hint=document.getElementById('hint');
+screenClip.ready().then(async data=>{const img=document.getElementById('screen');img.src=data.image;await img.decode();document.body.dataset.ready='true';}).catch(e=>hint.textContent='截图失败：'+e.message);
+const position=e=>({x:Math.max(0,Math.min(innerWidth,e.clientX)),y:Math.max(0,Math.min(innerHeight,e.clientY))});
+document.addEventListener('pointerdown',e=>{if(e.button!==0||busy||document.body.dataset.ready!=='true')return;start=position(e);rect=null;box.style.display='none';document.body.setPointerCapture(e.pointerId);});
+document.addEventListener('pointermove',e=>{if(!start||busy)return;const p=position(e);rect={x:Math.min(p.x,start.x),y:Math.min(p.y,start.y),width:Math.abs(p.x-start.x),height:Math.abs(p.y-start.y),viewportWidth:innerWidth,viewportHeight:innerHeight};box.style.cssText=`display:block;left:${rect.x}px;top:${rect.y}px;width:${rect.width}px;height:${rect.height}px`;document.getElementById('size').textContent=Math.round(rect.width)+' × '+Math.round(rect.height);});
+document.addEventListener('pointerup',async e=>{if(!start||busy)return;start=null;if(!rect||rect.width<3||rect.height<3){hint.textContent='区域太小，请重新拖动框选 · Esc 取消';return;}busy=true;hint.textContent='正在复制到剪贴板…';try{await screenClip.copy(rect);}catch(error){busy=false;hint.textContent='复制失败：'+error.message+' · 可重新选择或按 Esc 取消';}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(!busy)screenClip.cancel();}});document.addEventListener('contextmenu',e=>{e.preventDefault();if(!busy)screenClip.cancel();});

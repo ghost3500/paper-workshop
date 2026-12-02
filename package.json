@@ -1,0 +1,15 @@
+{
+  "name": "paper-workshop",
+  "version": "0.8.5",
+  "private": true,
+  "description": "试卷工坊：试卷编辑、排版与答题卡制作",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron desktop",
+    "postinstall": "node scripts/setup-runtime.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.0.0",
+    "playwright-core": "1.62.1"
+  }
+}

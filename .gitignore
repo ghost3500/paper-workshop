@@ -1,0 +1,12 @@
+node_modules/
+data/
+**/data/
+runtime/electron/
+runtime/playwright-core/
+support-config.json
+.env
+.env.*
+*.log
+*.zip
+*.exe
+.DS_Store

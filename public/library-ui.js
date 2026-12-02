@@ -1,0 +1,20 @@
+(function(){
+const filter=document.createElement('select');filter.id='libraryFilter';filter.setAttribute('aria-label','筛选我的试卷');filter.innerHTML='<option value="all">全部试卷</option><option value="favorites">收藏</option><option value="trash">回收站</option>';$('projects').before(filter);
+const menu=document.createElement('div');menu.id='projectContextMenu';menu.className='library-context';menu.setAttribute('role','menu');menu.hidden=true;document.body.append(menu);let snapshot=null,renderKey='';
+async function openProject(id){if(editing>=0)applyQuestion(false);await persist();project=await api('/api/project?id='+id);project.settings={...defaults,...project.settings};editing=-1;$('editor').hidden=true;syncControls();await update();renderKey='';if(snapshot)renderLibrary(snapshot);}
+async function action(p,name){menu.hidden=true;try{
+ if(name==='open'){await openProject(p.id);return;}
+ const active=project?.id===p.id;if(name==='delete'&&active){clearTimeout(editorTimer);clearTimeout(saveTimer);if(editing>=0)applyQuestion(false);await persist();}
+ const result=await api('/api/library',{method:'POST',body:JSON.stringify({id:p.id,action:name})});
+ snapshot={...(snapshot||{}),...result};renderKey='';
+ if(name==='delete'&&active){editing=-1;$('editor').hidden=true;project=null;if(result.projects.length){project=await api('/api/project?id='+result.projects[0].id);project.settings={...defaults,...project.settings};syncControls();update();}else newProject();}
+ renderLibrary(snapshot);await poll();status(name==='delete'?'已移入回收站，可在回收站中恢复':name==='restore'?'试卷已恢复':name==='pin'?(result.meta.pinned?'已置顶试卷':'已取消置顶'):(result.meta.favorite?'已收藏试卷':'已取消收藏'));
+ }catch(e){status('试卷操作失败：'+e.message);}}
+function context(p,event,trash){event.preventDefault();menu.replaceChildren();const items=trash?[['restore','恢复试卷']]:[['open','打开试卷'],['favorite',p.favorite?'取消收藏':'收藏'],['pin',p.pinned?'取消置顶':'置顶'],['delete','删除 移入回收站']];for(const [name,label] of items){const b=document.createElement('button');b.textContent=label;b.dataset.libraryAction=name;b.setAttribute('role','menuitem');b.onclick=()=>action(p,name);menu.append(b);}menu.hidden=false;const right=document.querySelector('.nav').getBoundingClientRect().right;menu.style.left=Math.max(8,Math.min(event.clientX,right-200))+'px';menu.style.top=Math.max(8,Math.min(event.clientY,innerHeight-menu.offsetHeight-8))+'px';}
+function renderLibrary(data){snapshot=data;const mode=filter.value,key=JSON.stringify([data.projects,data.trash,mode,project?.id]);if(key===renderKey)return;renderKey=key;filter.querySelector('[value="favorites"]').textContent='收藏 ('+(data.projects||[]).filter(p=>p.favorite).length+')';filter.querySelector('[value="trash"]').textContent='回收站 ('+(data.trash||[]).length+')';$('projects').replaceChildren();const list=mode==='trash'?data.trash||[]:(data.projects||[]).filter(p=>mode!=='favorites'||p.favorite);
+ if(!list.length){const empty=document.createElement('p');empty.className='library-empty';empty.textContent=mode==='trash'?'回收站为空':mode==='favorites'?'还没有收藏的试卷':'还没有保存的试卷';$('projects').append(empty);}
+ for(const p of list){const card=document.createElement('div');card.className='project-card'+(project?.id===p.id?' active':'');card.dataset.projectId=p.id;card.title=p.title+'\n右键：收藏、置顶、删除';const title=document.createElement('div');title.className='project-name';title.textContent=p.title;card.append(title);const small=document.createElement('small');small.textContent=(p.pinned?'置顶 · ':'')+(p.favorite?'收藏 · ':'')+p.count+' 题 · '+new Date(p.updatedAt).toLocaleDateString('zh-CN');card.append(small);card.onclick=()=>mode==='trash'?status('右键选择“恢复试卷”后可继续编辑'):openProject(p.id).catch(e=>status(e.message));card.oncontextmenu=e=>context(p,e,mode==='trash');$('projects').append(card);}
+}
+filter.onchange=()=>{menu.hidden=true;renderKey='';if(snapshot)renderLibrary(snapshot);};document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.hidden=true;});document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.hidden=true;});
+window.renderProjectLibrary=renderLibrary;
+})();

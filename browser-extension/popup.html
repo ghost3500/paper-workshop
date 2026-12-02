@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>试题导出助手</title>
+<link rel="stylesheet" href="style.css">
+<h1>试题导出助手</h1><p>打开组卷预览页后读取。先在网页展开需要的答案，再重新读取即可收集。</p>
+<label>试卷标题<input id="title" value="高一物理期中考试"></label>
+<label>预计题数<input id="expected" type="number" min="1" value="34"></label>
+<button id="read">读取当前页面</button><button id="expand">展开页面上的答案按钮</button><button id="images">允许获取学科网配图</button>
+<div id="status" role="status">尚未读取</div><div id="summary"></div>
+<label>试卷工坊连接码<input id="workshopCode" maxlength="6" placeholder="填写软件右上角的六位数字"></label>
+<button id="sendWorkshop">发送到试卷工坊</button>
+<button id="questions" disabled>导出试题 Word</button><button id="answers" disabled>导出答案 Word</button>
+<button id="backup" disabled>保存采集备份 JSON</button>
+<p class="small">答案未展开时不会猜测或补写。导出期间请保持此窗口打开。所有整理均在本机完成。</p>
+<script src="extract.js"></script><script src="docx.js"></script><script src="image.js"></script><script src="popup.js"></script></html>

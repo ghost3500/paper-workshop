@@ -1,0 +1,1 @@
+const fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');fs.mkdirSync(path.join(root,'runtime'),{recursive:true});fs.cpSync(path.dirname(require.resolve('playwright-core/package.json')),path.join(root,'runtime/playwright-core'),{recursive:true});console.log('Runtime prepared');
