@@ -12,6 +12,10 @@
 - PDF、可编辑 Word、固定版式 Word 导出；答题卡可独立排版。
 - 试卷收藏、置顶、回收站以及快捷截图。
 
+## 下载使用
+
+普通用户请前往 [Releases 下载 Windows 便携版](https://github.com/ghost3500/paper-workshop/releases/latest)，完整解压后运行“试卷工坊.exe”。GitHub 的 Code → Download ZIP 下载的是源码，并非可直接运行的软件。
+
 ## 从源码运行
 
 Windows 10/11，Node.js 22 或更高版本，已安装 Microsoft Edge（用于 PDF 和固定版式 Word 导出）。
