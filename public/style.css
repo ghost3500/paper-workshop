@@ -18,3 +18,7 @@
 .contact-email{font-size:20px;user-select:text;overflow-wrap:anywhere}.contact-email a{color:#246b61}#contactButton{width:100%}
 
 #editor img{cursor:pointer}#editor img.question-image-selected{outline:2px solid #246b61;outline-offset:2px}
+
+.paper-question table:not(.option-table), #qBody table, #qAnswer table {border-collapse:collapse;width:100%;max-width:100%;table-layout:fixed;margin:0.5em 0;}
+.paper-question table:not(.option-table) td,.paper-question table:not(.option-table) th,#qBody td,#qAnswer td {border:1px solid #222;padding:.2em .35em;text-align:center;vertical-align:middle;overflow-wrap:anywhere;}
+.paper-question table:not(.option-table) p,#qBody td p,#qAnswer td p {margin:0;}

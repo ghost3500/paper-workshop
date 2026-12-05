@@ -9,6 +9,12 @@ function extractPaper() {
       if(n.nodeType===3){if(n.nodeValue){const text=n.nodeValue.replace(/[\t\r\n ]+/g,' ');out.push({text,...format});}return;}
       if(n.nodeType!==1 || !visible(n) || /^(SCRIPT|STYLE|BUTTON|INPUT|IFRAME)$/.test(n.tagName))return;
       if(skipAnswers && /answer|analysis|explain/i.test(String(n.className)))return;
+      if(n.tagName==='TABLE'){
+        const cells=[...n.rows].flatMap(row=>[...row.cells]).filter(visible),labels=cells.map(c=>(c.innerText||'').trim().match(/^([A-HＡ-Ｈ])[．.、﹒]/)?.[1]).map(x=>x&&String.fromCharCode(x.charCodeAt(0)>127?x.charCodeAt(0)-0xfee0:x.charCodeAt(0)));
+        if(cells.length>=2&&labels.every((x,i)=>x===String.fromCharCode(65+i))){for(const c of cells)out.push(...tokens(c,skipAnswers),{text:'\n'});return;}
+
+        out.push({table:{rows:[...n.rows].filter(visible).map(row=>[...row.cells].filter(visible).map(cell=>({colSpan:cell.colSpan||1,rowSpan:cell.rowSpan||1,tokens:tokens(cell,skipAnswers)})))}});return;
+      }
       if(n.tagName==='IMG'){
         const raw=n.currentSrc || n.getAttribute('data-src') || n.getAttribute('data-original') || n.src;
         const rect=n.getBoundingClientRect(),css=getComputedStyle(n),font=parseFloat(css.fontSize)||16;

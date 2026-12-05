@@ -32,7 +32,14 @@ async function buildDocx(paper,mode,resolveImage){
    }
    out+=`<w:p><w:pPr><w:widowControl/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:spacing w:after="${inCell?40:80}" w:line="${line}" w:lineRule="auto"/></w:pPr>${runs}</w:p>`;row=[];
   };
-  for(const t of tokens){if(t.image){row.push(t);continue;}const chunks=(t.text||'').split('\n');for(let i=0;i<chunks.length;i++){if(chunks[i])row.push({...t,text:chunks[i]});if(i<chunks.length-1)await flush();}}await flush();return out;}
+  for(const t of tokens){if(t.table){await flush();out+=await dataTable(t.table,availableWidth);continue;}if(t.image){row.push(t);continue;}const chunks=(t.text||'').split('\n');for(let i=0;i<chunks.length;i++){if(chunks[i])row.push({...t,text:chunks[i]});if(i<chunks.length-1)await flush();}}await flush();return out;}
+ async function dataTable(table,availableWidth=Infinity){
+  const grid=[],placed=[];let cols=0;
+  table.rows.forEach((row,ri)=>{grid[ri]||=[];let col=0;const cells=[];for(const c of row){while(grid[ri][col])col++;const cs=Math.max(1,+c.colSpan||1),rs=Math.max(1,+c.rowSpan||1);cells.push({...c,col,cs,rs});for(let y=ri;y<ri+rs;y++){grid[y]||=[];for(let x=col;x<col+cs;x++)grid[y][x]={start:ri,cell:cells.at(-1)};}col+=cs;}cols=Math.max(cols,grid[ri].length);placed.push(cells);});
+  cols=Math.max(1,cols);const width=Math.floor(Math.min(metrics.columnWidth/25.4*1440,availableWidth*15)),cw=Math.floor(width/cols);let rows='';
+  for(let ri=0;ri<table.rows.length;ri++){let cells='';for(let col=0;col<cols;){const g=grid[ri]?.[col],c=g?.cell,span=c?.cs||1,continuation=g&&g.start<ri;cells+='<w:tc><w:tcPr><w:tcW w:w="'+cw*span+'" w:type="dxa"/>'+(span>1?'<w:gridSpan w:val="'+span+'"/>':'')+(c?.rs>1?'<w:vMerge'+(continuation?'':' w:val="restart"')+'/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+(continuation||!c?'<w:p/>':(await paragraphs(c.tokens||[],true,Math.max(1,(cw*span-160)/15)))||'<w:p/>')+'</w:tc>';col+=span;}rows+='<w:tr>'+cells+'</w:tr>';}
+  return '<w:tbl><w:tblPr><w:tblW w:w="'+cw*cols+'" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(b=>'<w:'+b+' w:val="single" w:sz="4" w:color="000000"/>').join('')+'</w:tblBorders></w:tblPr><w:tblGrid>'+Array(cols).fill('<w:gridCol w:w="'+cw+'"/>').join('')+'</w:tblGrid>'+rows+'</w:tbl><w:p/>';
+ }
  async function optionsTable(options,q){
   const usable=metrics.columnWidth,width=Math.floor(usable/25.4*1440),layout=scope.WorkshopLayout.effectiveOptionLayout(q,settings),cols=await scope.WorkshopRender.measureOptionColumns(options,settings,usable*96/25.4,layout),colWidth=Math.floor(width/cols);
   let rows='';for(let i=0;i<options.length;i+=cols){let cells='';for(let j=0;j<cols;j++){const option=options[i+j];cells+=`<w:tc><w:tcPr><w:tcW w:w="${colWidth}" w:type="dxa"/><w:vAlign w:val="top"/><w:tcMar><w:top w:w="30" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar></w:tcPr>${option?await paragraphs(option.tokens,true,(colWidth-120)/1440*96):'<w:p/>'}</w:tc>`;}rows+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cells}</w:tr>`;}
