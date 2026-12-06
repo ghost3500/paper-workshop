@@ -5,10 +5,21 @@ const labels={single:'单选题',multiple:'多选题',unknown:'选择题 待确�
 const cleanText=html=>{const e=document.createElement('div');e.innerHTML=R.sanitize(html||'');return e.textContent;};
 function infer(q){
  const explicit=[q.kind,q.questionType,q.type].filter(Boolean).join(' ');
- const named=text=>/作文|写作|习作/.test(text)?'composition':/多项选择|多选|不定项/.test(text)?'multiple':/单项选择|单选/.test(text)?'single':/填空/.test(text)?'fill':/实验/.test(text)?'experiment':/作图|绘图/.test(text)?'draw':/解答|计算|证明|综合/.test(text)?'essay':null;
- const kind=[q.kind,q.questionType,q.type].filter(Boolean).map(named).find(Boolean);if(kind)return{kind,source:'网页题型：'+explicit};
+ const named=value=>{
+  const text=String(value).trim().replace(/^[一二三四五六七八九十百\dⅠⅡⅢIVX]+[、.．:：\s]+/u,'').replace(/^(?:题型|类型)\s*[:：]\s*/, '').replace(/[（(].*?[)）]/g,'').trim();
+  if(['single','multiple','fill','experiment','essay','composition','draw'].includes(text))return text;
+  // Composition requires a dedicated type label, never a word in the stem or a broad mixed section.
+  if(/^(?:作文(?:题|写作)?|写作(?:题)?|习作(?:题)?|材料作文|命题作文|半命题作文|话题作文|应用文写作|书面表达|读后续写|概要写作|Writing|Composition|Essay writing)$/i.test(text))return 'composition';
+  if(/多项选择|多选|不定项|multiple[ -]?choice.*multiple/i.test(text))return 'multiple';
+  if(/单项选择|单选|完形填空|七选五|六选五|听力选择|阅读选择|阅读理解|cloze|reading comprehension|single[ -]?choice/i.test(text))return 'single';
+  if(/语法填空|短文填空|选词填空|单词拼写|词汇运用|适当形式|语篇填空|填空|gap[ -]?fill|fill in|spelling/i.test(text))return 'fill';
+  if(/实验/.test(text))return 'experiment';if(/作图|绘图/.test(text))return 'draw';
+  if(/解答|计算|证明|综合|阅读|翻译|改错|任务型|简答|补全|匹配|排序|听力|语法|词汇|reading|translation|listening|matching/i.test(text))return 'essay';
+  return null;
+ };
+ const kind=[q.kind,q.questionType,q.type].filter(Boolean).map(named).find(Boolean);if(kind&&!(kind==='single'&&/阅读理解|reading comprehension/i.test(explicit)&&!L.splitOptions(R.bodyTokens(q))))return{kind,source:'网页题型：'+explicit};
  const body=R.bodyTokens(q),text=body.map(t=>t.text||'').join(''),parts=L.splitOptions(body);
- if(/(?:请|要求|完成|写一篇|不少于).{0,35}(?:作文|文章)|(?:作文|写作)(?:题|要求)|不少于\s*[六八一二\d]+\s*字/.test(text))return{kind:'composition',source:'由写作要求辅助识别，请核对'};
+
  if((/选择题/.test(explicit)&&!parts)||(parts&&!parts.tail.length&&!/[（(][1１][）)]/.test(parts.stem.map(t=>t.text||'').join('')))){
   // Only use the explicit answer prefix, never letters appearing in an explanation.
   const ans=(q.answerHtml?cleanText(q.answerHtml):(q.answer||[]).map(t=>t.text||'').join('')).trim();

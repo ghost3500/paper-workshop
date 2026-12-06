@@ -50,7 +50,7 @@ function extractPaper() {
   roots.sort((a,b)=>a===b?0:(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1));
   // Read displayed type labels before trying to infer a type from question text.
   // Numeric site IDs are deliberately not translated into types without a displayed label.
-  const typePattern=/(?:题型\s*[:：]\s*)?(多项选择题|不定项选择题|单项选择题|多选题|单选题|选择题|填空题|实验题|实验探究题|作图题|绘图题|计算题|解答题|综合题|证明题|作文题|写作题|作文|写作|习作)/;
+  const typePattern=/(?:题型\s*[:：]\s*)?(完形填空|语法填空|短文填空|选词填空|单词拼写|词汇运用|阅读理解|阅读选择|七选五|六选五|任务型阅读|阅读表达|书面表达|读后续写|概要写作|应用文写作|材料作文|命题作文|半命题作文|话题作文|短文改错|句子翻译|听力选择|多项选择题|不定项选择题|单项选择题|多选题|单选题|选择题|填空题|实验题|实验探究题|作图题|绘图题|计算题|解答题|综合题|证明题|作文题|写作题|作文|写作|习作)/;
   const labelSelector='[data-question-type],[data-ques-type],[data-type-name],.question-type,.ques-type,.questype,.type-name,.ques-info,.question-info';
   function labelText(el){if(!visible(el))return '';return [el.getAttribute('data-question-type'),el.getAttribute('data-ques-type'),el.getAttribute('data-type-name'),el.innerText].filter(Boolean).map(t=>String(t).trim()).filter(t=>t.length<120).find(t=>typePattern.test(t))||'';}
   const groupLabels=[...document.querySelectorAll('h1,h2,h3,h4,h5,h6,.type-title,.part-title,.part-name,.ques-type-title,.question-type-title')].filter(el=>visible(el)&&(el.innerText||'').trim().length<100&&typePattern.test(el.innerText||'')&&!roots.some(r=>r.contains(el)));

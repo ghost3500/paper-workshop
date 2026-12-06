@@ -1,6 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('desktop',{
- version:'0.8.7',
+ version:'0.8.8',
  copyContactEmail:()=>ipcRenderer.invoke('contact-copy-email'),
  openContactMail:()=>ipcRenderer.invoke('contact-open-mail'),
  screenshot:()=>ipcRenderer.invoke('quick-screenshot'),
